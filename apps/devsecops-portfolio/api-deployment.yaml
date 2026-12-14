@@ -9,7 +9,6 @@ metadata:
     project: devsecops-portfolio
   annotations:
     # Reloader restarts the pods when ESO refreshes one of the Secrets
-    # referenced by this Deployment (task 184).
     reloader.stakater.com/auto: "true"
 spec:
   replicas: 2
