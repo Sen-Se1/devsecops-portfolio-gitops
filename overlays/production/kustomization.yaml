@@ -50,5 +50,3 @@ patches:
   # Production configmap
   - path: configmap-patch.yaml
 
-commonLabels:
-  environment: production

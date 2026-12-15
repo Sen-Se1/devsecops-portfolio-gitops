@@ -12,5 +12,3 @@ resources:
   - frontend-service.yaml
   - configmap.yaml
 
-commonLabels:
-  project: devsecops-portfolio

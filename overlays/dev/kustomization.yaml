@@ -58,5 +58,3 @@ patches:
     target:
       kind: Deployment
 
-commonLabels:
-  environment: dev

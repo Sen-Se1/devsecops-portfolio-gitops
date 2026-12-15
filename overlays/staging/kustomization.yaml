@@ -35,5 +35,3 @@ patches:
   # Staging configmap
   - path: configmap-patch.yaml
 
-commonLabels:
-  environment: staging
