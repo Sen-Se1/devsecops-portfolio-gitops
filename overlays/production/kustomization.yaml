@@ -19,7 +19,7 @@ patches:
   - patch: |-
       - op: replace
         path: /spec/template/spec/containers/0/image
-        value: sen5e1/devsecops-portfolio-api:8baaab40cdaf0b1134dd3a33c5e7a11ea56867a3
+        value: sen5e1/devsecops-portfolio-api:6e7293d20e6ac26f9837274036eeb2207f54f812
     target:
       kind: Deployment
       name: api
