@@ -1,12 +1,8 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 
-namespace: devsecops-portfolio
-
+# This path is kept for backward compatibility with the existing
+# ArgoCD Application (k8s/argocd-app.yaml which points here).
+# It delegates to the production overlay.
 resources:
-  - api-deployment.yaml
-  - api-service.yaml
-  - frontend-deployment.yaml
-  - frontend-service.yaml
-  - configmap.yaml
-  - ingress.yaml
+  - ../../overlays/production

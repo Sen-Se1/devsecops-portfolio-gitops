@@ -1,0 +1,39 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+# ── staging overlay ───────────────────────────────────────────
+# Namespace : portfolio-staging
+# Replicas  : api=2  frontend=2   (mirrors production size)
+# Image     : same pinned SHA as production (pre-prod validation)
+# Ingress   : staging.portfolio.local
+# Resources : same as production
+
+namespace: portfolio-staging
+
+resources:
+  - ../../base
+  - ingress.yaml
+
+patches:
+  # Staging uses same pinned image as production — validates the
+  # exact binary before it goes live
+  - patch: |-
+      - op: replace
+        path: /spec/template/spec/containers/0/image
+        value: sen5e1/devsecops-portfolio-api:8baaab40cdaf0b1134dd3a33c5e7a11ea56867a3
+    target:
+      kind: Deployment
+      name: api
+  - patch: |-
+      - op: replace
+        path: /spec/template/spec/containers/0/image
+        value: sen5e1/devsecops-portfolio-frontend@sha256:6ec5f16675c3b9a3ab43ca87742f82d988fccfbf2a6c0eb52a785d2a1c92864f
+    target:
+      kind: Deployment
+      name: frontend
+
+  # Staging configmap
+  - path: configmap-patch.yaml
+
+commonLabels:
+  environment: staging
