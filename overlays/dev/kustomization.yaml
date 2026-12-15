@@ -5,8 +5,9 @@ kind: Kustomization
 # Namespace : portfolio-dev
 # Replicas  : api=1  frontend=1   (save resources in dev)
 # Image     : latest mutable tag  (fast iteration, no digest pin)
-# Ingress   : dev.portfolio.local
+# Ingress   : dev.portfolio.local  (HTTP only)
 # Resources : half of production limits
+# Secrets   : only api-config ConfigMap (no real secrets in dev)
 
 namespace: portfolio-dev
 
@@ -25,7 +26,7 @@ patches:
       kind: Deployment
       name: frontend
 
-  # Dev-specific configmap values (API_URL points to dev service)
+  # Dev-specific configmap values
   - path: configmap-patch.yaml
 
   # Dev image — latest tag for fast iteration
@@ -58,3 +59,13 @@ patches:
     target:
       kind: Deployment
 
+  # Dev: strip secret refs — API runs with ConfigMap only (no real credentials)
+  - patch: |-
+      - op: replace
+        path: /spec/template/spec/containers/0/envFrom
+        value:
+          - configMapRef:
+              name: api-config
+    target:
+      kind: Deployment
+      name: api

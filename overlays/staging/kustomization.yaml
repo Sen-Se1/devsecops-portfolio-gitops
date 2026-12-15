@@ -3,9 +3,9 @@ kind: Kustomization
 
 # ── staging overlay ───────────────────────────────────────────
 # Namespace : portfolio-staging
-# Replicas  : api=2  frontend=2   (mirrors production size)
-# Image     : same pinned SHA as production (pre-prod validation)
-# Ingress   : staging.portfolio.local
+# Replicas  : api=2  frontend=2
+# Image     : pinned SHA (same binary validated before production)
+# Ingress   : staging.portfolio.local  (HTTP)
 # Resources : same as production
 
 namespace: portfolio-staging
@@ -15,8 +15,7 @@ resources:
   - ingress.yaml
 
 patches:
-  # Staging uses same pinned image as production — validates the
-  # exact binary before it goes live
+  # Staging uses same pinned image as production
   - patch: |-
       - op: replace
         path: /spec/template/spec/containers/0/image
@@ -32,6 +31,21 @@ patches:
       kind: Deployment
       name: frontend
 
+  # Staging replicas
+  - patch: |-
+      - op: replace
+        path: /spec/replicas
+        value: 2
+    target:
+      kind: Deployment
+      name: api
+  - patch: |-
+      - op: replace
+        path: /spec/replicas
+        value: 2
+    target:
+      kind: Deployment
+      name: frontend
+
   # Staging configmap
   - path: configmap-patch.yaml
-
