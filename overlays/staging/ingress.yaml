@@ -7,9 +7,15 @@ metadata:
     environment: staging
     project: devsecops-portfolio
   annotations:
-    traefik.ingress.kubernetes.io/router.entrypoints: web
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+    traefik.ingress.kubernetes.io/router.tls: "true"
+    cert-manager.io/cluster-issuer: portfolio-ca-issuer
 spec:
   ingressClassName: traefik
+  tls:
+    - hosts:
+        - staging.portfolio.local
+      secretName: staging-portfolio-tls-secret
   rules:
     - host: staging.portfolio.local
       http:
