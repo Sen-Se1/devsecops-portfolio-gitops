@@ -1,0 +1,59 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: db-migrate
+  labels:
+    app: db-migrate
+    project: devsecops-portfolio
+  annotations:
+    # Argo CD runs this Job BEFORE syncing the Deployment on every sync.
+    # BeforeHookCreation removes the previous hook so migrations re-run on each delivery.
+    argocd.argoproj.io/hook: PreSync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+spec:
+  backoffLimit: 3
+  ttlSecondsAfterFinished: 300
+  template:
+    metadata:
+      labels:
+        app: db-migrate
+        project: devsecops-portfolio
+    spec:
+      restartPolicy: Never
+      serviceAccountName: portfolio-sa
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1001
+        runAsGroup: 1001
+        fsGroup: 1001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: prisma-migrate
+          # Kept in sync with the API Deployment image by the overlay patch.
+          image: sen5e1/devsecops-portfolio-api:8baaab40cdaf0b1134dd3a33c5e7a11ea56867a3
+          imagePullPolicy: Always
+          # The API image already ships the Prisma CLI (node_modules/prisma).
+          # npm/npx are removed from the runner stage, so invoke the CLI with node.
+          command:
+            - node
+            - node_modules/prisma/build/index.js
+            - migrate
+            - deploy
+          envFrom:
+            - secretRef:
+                name: postgres-secret
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+          securityContext:
+            allowPrivilegeEscalation: false
+            runAsNonRoot: true
+            runAsUser: 1001
+            capabilities:
+              drop: ["ALL"]

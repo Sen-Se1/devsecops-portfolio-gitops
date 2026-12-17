@@ -1,21 +1,4 @@
 #!/bin/bash
-# ─────────────────────────────────────────────────────────────
-# promote.sh — GitOps image promotion without image rebuild
-#
-# Usage:
-#   ./scripts/promote.sh <service> <tag> <from-env> <to-env>
-#
-# Examples:
-#   ./scripts/promote.sh api 6e7293d2 dev staging
-#   ./scripts/promote.sh api 6e7293d2 staging production
-#   ./scripts/promote.sh frontend 6e7293d2 dev staging
-#
-# The script:
-#   1. Reads the current image in <to-env> overlay
-#   2. Replaces it with the new tag in the kustomization patch
-#   3. Commits with a standard promotion message
-#   4. Pushes — ArgoCD picks up the change and deploys automatically
-# ─────────────────────────────────────────────────────────────
 set -euo pipefail
 
 SERVICE="${1:-}"
@@ -51,7 +34,6 @@ echo "  Image    : $IMAGE"
 echo "  Overlay  : overlays/$TO_ENV/kustomization.yaml"
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 
-# ── Show current image in target overlay ─────────────────────
 CURRENT=$(grep -A1 "name: $SERVICE$" "$OVERLAY" 2>/dev/null | grep "value:" | awk '{print $2}' || \
           kubectl kustomize "$REPO_ROOT/overlays/$TO_ENV" 2>/dev/null | grep "image:" | grep "$SERVICE" | awk '{print $2}' | head -1)
 echo ""
@@ -59,11 +41,9 @@ echo "  Current image in $TO_ENV : $CURRENT"
 echo "  New image               : $IMAGE"
 echo ""
 
-# ── Confirm ───────────────────────────────────────────────────
 read -rp "  Promote? [y/N] " CONFIRM
 [[ "$CONFIRM" != "y" && "$CONFIRM" != "Y" ]] && echo "Aborted." && exit 0
 
-# ── Update the kustomization patch ───────────────────────────
 # Replace the image value for the target service
 python3 - "$OVERLAY" "$SERVICE" "$IMAGE" << 'PYEOF'
 import sys, re
@@ -101,19 +81,30 @@ if n == 0:
     print(f"ERROR: could not find image for service '{service}' in {overlay_path}", file=sys.stderr)
     sys.exit(1)
 
+# Keep the PreSync migration Job on the very same API image as the Deployment.
+if service == "api":
+    job_pattern = re.compile(
+        r"(?P<block>- op: replace\s+path: /spec/template/spec/containers/0/image\s+"
+        r"value: )(?P<image>[^\n]+)(?P<tail>\s+target:\s+kind: Job\s+name: db-migrate)",
+        re.MULTILINE,
+    )
+    new_content, jobs_updated = job_pattern.subn(
+        lambda m: m.group("block") + new_image + m.group("tail"), new_content
+    )
+    if jobs_updated:
+        print("  Updated PreSync migration Job image")
+
 with open(overlay_path, 'w') as f:
     f.write(new_content)
 
 print(f"  Updated {overlay_path}")
 PYEOF
 
-# ── Verify the build still works ─────────────────────────────
 echo ""
 echo "  Verifying kustomize build..."
 kubectl kustomize "$REPO_ROOT/overlays/$TO_ENV" > /dev/null
 echo "  ✓ Build valid"
 
-# ── Commit and push ───────────────────────────────────────────
 cd "$REPO_ROOT"
 git add "overlays/$TO_ENV/kustomization.yaml"
 git commit -m "promote($TO_ENV): $SERVICE $FROM_ENV → $TO_ENV tag=$TAG

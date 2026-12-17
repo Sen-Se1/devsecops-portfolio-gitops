@@ -1,18 +1,13 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 
-# ── production overlay ────────────────────────────────────────
-# Namespace : devsecops-portfolio
-# Replicas  : api=2  frontend=3   (current live counts)
-# Image     : pinned immutable SHA tags
-# Ingress   : portfolio.local  HTTPS (TLS via cert-manager)
-# Resources : full production limits
-
 namespace: devsecops-portfolio
 
 resources:
   - ../../base
   - ingress.yaml
+  # PreSync Job: runs `prisma migrate deploy` before the Deployment is synced.
+  - db-migrate-job.yaml
 
 patches:
   # Pinned production images (immutable SHA tags)
@@ -23,6 +18,14 @@ patches:
     target:
       kind: Deployment
       name: api
+  # Migration Job must run the exact same image as the API Deployment
+  - patch: |-
+      - op: replace
+        path: /spec/template/spec/containers/0/image
+        value: sen5e1/devsecops-portfolio-api:8baaab40cdaf0b1134dd3a33c5e7a11ea56867a3
+    target:
+      kind: Job
+      name: db-migrate
   - patch: |-
       - op: replace
         path: /spec/template/spec/containers/0/image
