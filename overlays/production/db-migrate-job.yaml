@@ -32,7 +32,7 @@ spec:
       containers:
         - name: prisma-migrate
           # Kept in sync with the API Deployment image by the overlay patch.
-          image: sen5e1/devsecops-portfolio-api:8baaab40cdaf0b1134dd3a33c5e7a11ea56867a3
+          image: sen5e1/devsecops-portfolio-api:83ab9f206853e30ad184481ecaffb14a87a3f852
           imagePullPolicy: Always
           # The API image already ships the Prisma CLI (node_modules/prisma).
           # npm/npx are removed from the runner stage, so invoke the CLI with node.

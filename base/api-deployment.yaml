@@ -37,7 +37,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: api
-          image: sen5e1/devsecops-portfolio-api:8baaab40cdaf0b1134dd3a33c5e7a11ea56867a3
+          image: sen5e1/devsecops-portfolio-api:83ab9f206853e30ad184481ecaffb14a87a3f852
           imagePullPolicy: Always
           ports:
             - containerPort: 4000
