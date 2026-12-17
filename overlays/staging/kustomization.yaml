@@ -42,3 +42,33 @@ patches:
 
   # Staging configmap
   - path: configmap-patch.yaml
+
+  # OpenTelemetry env vars — API
+  - patch: |-
+      - op: add
+        path: /spec/template/spec/containers/0/env
+        value:
+          - name: OTEL_SERVICE_NAME
+            value: "devsecops-portfolio-api"
+          - name: OTEL_EXPORTER_OTLP_ENDPOINT
+            value: "http://otel-collector.observability.svc.cluster.local:4318"
+          - name: OTEL_TRACES_SAMPLER
+            value: "always_on"
+    target:
+      kind: Deployment
+      name: api
+
+  # OpenTelemetry env vars — Frontend
+  - patch: |-
+      - op: add
+        path: /spec/template/spec/containers/0/env
+        value:
+          - name: OTEL_SERVICE_NAME
+            value: "devsecops-portfolio-frontend"
+          - name: OTEL_EXPORTER_OTLP_ENDPOINT
+            value: "http://otel-collector.observability.svc.cluster.local:4318"
+          - name: NEXT_OTEL_VERBOSE
+            value: "1"
+    target:
+      kind: Deployment
+      name: frontend
