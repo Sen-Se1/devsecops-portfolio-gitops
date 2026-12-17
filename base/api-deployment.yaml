@@ -20,6 +20,11 @@ spec:
         app: api
         tier: backend
         project: devsecops-portfolio
+      annotations:
+        # Prometheus (chart job "kubernetes-pods") scrapes annotated pods.
+        prometheus.io/scrape: "true"
+        prometheus.io/path: /api/metrics
+        prometheus.io/port: "4000"
     spec:
       serviceAccountName: portfolio-sa
       automountServiceAccountToken: false
