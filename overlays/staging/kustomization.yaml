@@ -12,14 +12,14 @@ patches:
   - patch: |-
       - op: replace
         path: /spec/template/spec/containers/0/image
-        value: sen5e1/devsecops-portfolio-api:1c72709cd5582b881985330601f04d5cc9f473f4
+        value: sen5e1/devsecops-portfolio-api:96d11c8725e7e75c609060b09b2047f3f8ea062f
     target:
       kind: Deployment
       name: api
   - patch: |-
       - op: replace
         path: /spec/template/spec/containers/0/image
-        value: sen5e1/devsecops-portfolio-frontend:1c72709cd5582b881985330601f04d5cc9f473f4
+        value: sen5e1/devsecops-portfolio-frontend:96d11c8725e7e75c609060b09b2047f3f8ea062f
     target:
       kind: Deployment
       name: frontend
