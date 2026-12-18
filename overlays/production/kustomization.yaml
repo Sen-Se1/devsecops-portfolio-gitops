@@ -14,7 +14,7 @@ patches:
   - patch: |-
       - op: replace
         path: /spec/template/spec/containers/0/image
-        value: sen5e1/devsecops-portfolio-api:96d11c8725e7e75c609060b09b2047f3f8ea062f
+        value: sen5e1/devsecops-portfolio-api:7cccb21964ba26662ee4ef1b6819bcabf491e697
     target:
       kind: Deployment
       name: api
@@ -22,14 +22,14 @@ patches:
   - patch: |-
       - op: replace
         path: /spec/template/spec/containers/0/image
-        value: sen5e1/devsecops-portfolio-api:96d11c8725e7e75c609060b09b2047f3f8ea062f
+        value: sen5e1/devsecops-portfolio-api:7cccb21964ba26662ee4ef1b6819bcabf491e697
     target:
       kind: Job
       name: db-migrate
   - patch: |-
       - op: replace
         path: /spec/template/spec/containers/0/image
-        value: sen5e1/devsecops-portfolio-frontend:96d11c8725e7e75c609060b09b2047f3f8ea062f
+        value: sen5e1/devsecops-portfolio-frontend:7cccb21964ba26662ee4ef1b6819bcabf491e697
     target:
       kind: Deployment
       name: frontend
