@@ -1,14 +1,6 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 
-# ── dev overlay ───────────────────────────────────────────────
-# Namespace : portfolio-dev
-# Replicas  : api=1  frontend=1   (save resources in dev)
-# Image     : latest mutable tag  (fast iteration, no digest pin)
-# Ingress   : dev.portfolio.local  (HTTP only)
-# Resources : half of production limits
-# Secrets   : only api-config ConfigMap (no real secrets in dev)
-
 namespace: portfolio-dev
 
 resources:
